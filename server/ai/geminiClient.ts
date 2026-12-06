@@ -1,8 +1,12 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { z } from 'zod';
 
-const MODEL_NAME = 'gemini-4-hydrogen';
-
+const MODEL_CANDIDATES = Array.from(
+  new Set([
+    process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash',
+    'gemini-2.5-flash-lite',
+  ])
+);
 let cachedClient: GoogleGenAI | null = null;
 
 export function isGeminiConfigured(): boolean {
@@ -85,25 +89,41 @@ export async function generateStructuredJson<T extends z.ZodTypeAny>(
         ? options.prompt
         : `${options.prompt}\n\nIMPORTANT FORMAT CORRECTION: Your previous JSON response failed schema validation (${lastValidationSummary}). Return strictly valid JSON matching every required field, type, and enum value.`;
 
-    const rawText = await withRetry(async () => {
-      const response = await ai.models.generateContent({
-        model: MODEL_NAME,
-        contents: promptWithHint,
-        config: {
-          systemInstruction: options.systemInstruction,
-          responseMimeType: 'application/json',
-          ...(options.responseSchema ? { responseSchema: options.responseSchema } : {}),
-          ...(options.thinkingLevel
-            ? { thinkingConfig: { thinkingLevel: options.thinkingLevel } }
-            : { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } }),
-        },
-      });
+  const rawText = await withRetry(async () => {
+      let lastModelError: unknown;
+      for (const model of MODEL_CANDIDATES) {
+        try {
+          const supportsThinkingLevel = /^gemini-[34]/i.test(model);
+          const response = await ai.models.generateContent({
+            model,
+            contents: promptWithHint,
+            config: {
+              systemInstruction: options.systemInstruction,
+              responseMimeType: 'application/json',
+              ...(options.responseSchema ? { responseSchema: options.responseSchema } : {}),
+              ...(supportsThinkingLevel
+                ? { thinkingConfig: { thinkingLevel: options.thinkingLevel ?? ThinkingLevel.LOW } }
+                : {}),
+            },
+          });
 
-      const text = response.text;
-      if (!text) {
-        throw new Error('Gemini returned an empty response.');
+          const text = response.text;
+          if (!text) {
+            throw new Error('Gemini returned an empty response.');
+          }
+          return text;
+        } catch (err) {
+          lastModelError = err;
+          const msg = err instanceof Error ? err.message : String(err);
+          const canFallback =
+            msg.includes('429') ||
+            msg.includes('503') ||
+            msg.includes('RESOURCE_EXHAUSTED') ||
+            msg.includes('UNAVAILABLE');
+          if (!canFallback) throw err;
+        }
       }
-      return text;
+      throw lastModelError;
     });
 
     const cleaned = cleanJsonText(rawText);
