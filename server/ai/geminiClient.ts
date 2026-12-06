@@ -1,13 +1,17 @@
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import { z } from 'zod';
 
-const MODEL_CANDIDATES = Array.from(
-  new Set([
-    process.env.GEMINI_MODEL?.trim() || 'gemini-2.5-flash',
-    'gemini-2.5-flash-lite',
-  ])
-);
+const DEFAULT_FALLBACK_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3-flash',
+  'gemini-3-flash-preview',
+  'gemini-2.5-flash-lite',
+  'gemini-2.5-flash',
+];
+
 let cachedClient: GoogleGenAI | null = null;
+let cachedWorkingModel: string | null = null;
+let discoveredModels: string[] | null = null;
 
 export function isGeminiConfigured(): boolean {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -18,20 +22,53 @@ function getClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
     throw new Error(
-      'GEMINI_API_KEY is not configured on the server. Add your Gemini API key in Settings > Secrets.'
+      'GEMINI_API_KEY is not configured on the server. Add your Gemini API key in Render Environment Variables.'
     );
   }
   if (!cachedClient) {
-    cachedClient = new GoogleGenAI({
-      apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
+    cachedClient = new GoogleGenAI({ apiKey });
   }
   return cachedClient;
+}
+
+function getCandidateModels(): string[] {
+  const envModel = process.env.GEMINI_MODEL?.trim();
+  const ordered = [
+    ...(cachedWorkingModel ? [cachedWorkingModel] : []),
+    ...(envModel ? [envModel] : []),
+    ...DEFAULT_FALLBACK_MODELS,
+    ...(discoveredModels ?? []),
+  ];
+  return Array.from(new Set(ordered.filter(Boolean)));
+}
+
+async function discoverAvailableFlashModels(ai: GoogleGenAI): Promise<string[]> {
+  if (discoveredModels !== null) return discoveredModels;
+  try {
+    const pager = await ai.models.list();
+    const names: string[] = [];
+    for await (const m of pager) {
+      const name = typeof m.name === 'string' ? m.name.replace(/^models\//, '') : '';
+      const actions = Array.isArray((m as { supportedActions?: string[] }).supportedActions)
+        ? (m as { supportedActions?: string[] }).supportedActions!
+        : [];
+      const supportsGenerate =
+        actions.length === 0 || actions.includes('generateContent');
+      if (name && supportsGenerate && /gemini.*flash/i.test(name)) {
+        names.push(name);
+      }
+    }
+    // Prefer newest flash-lite / flash models first
+    discoveredModels = names.sort((a, b) => b.localeCompare(a));
+    if (discoveredModels.length > 0) {
+      console.log('[Gemini AI] Auto-discovered models:', discoveredModels.slice(0, 5).join(', '));
+    }
+    return discoveredModels;
+  } catch (err) {
+    console.warn('[Gemini AI] Model auto-discovery skipped:', err instanceof Error ? err.message : String(err));
+    discoveredModels = [];
+    return [];
+  }
 }
 
 function cleanJsonText(raw: string): string {
@@ -45,27 +82,25 @@ function cleanJsonText(raw: string): string {
   return trimmed;
 }
 
-async function withRetry<T>(fn: () => Promise<T>, maxAttempts = 3): Promise<T> {
-  let lastError: unknown;
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      return await fn();
-    } catch (error) {
-      lastError = error;
-      const msg = error instanceof Error ? error.message : String(error);
-      const isRetryable =
-        msg.includes('429') ||
-        msg.includes('503') ||
-        msg.includes('RESOURCE_EXHAUSTED') ||
-        msg.includes('UNAVAILABLE');
-      if (!isRetryable || attempt === maxAttempts) {
-        throw error;
-      }
-      const delayMs = Math.min(4000, 600 * Math.pow(2, attempt - 1));
-      await new Promise((resolve) => setTimeout(resolve, delayMs));
-    }
-  }
-  throw lastError;
+function isModelSwitchableError(msg: string): boolean {
+  return (
+    msg.includes('404') ||
+    msg.includes('NOT_FOUND') ||
+    msg.includes('no longer available') ||
+    msg.includes('429') ||
+    msg.includes('503') ||
+    msg.includes('RESOURCE_EXHAUSTED') ||
+    msg.includes('UNAVAILABLE')
+  );
+}
+
+function isSchemaRejectError(msg: string): boolean {
+  return (
+    msg.includes('400') ||
+    msg.includes('INVALID_ARGUMENT') ||
+    msg.includes('responseSchema') ||
+    msg.includes('schema')
+  );
 }
 
 export interface StructuredGeminiOptions<T extends z.ZodTypeAny> {
@@ -76,11 +111,109 @@ export interface StructuredGeminiOptions<T extends z.ZodTypeAny> {
   thinkingLevel?: ThinkingLevel;
 }
 
+async function callModel(
+  ai: GoogleGenAI,
+  model: string,
+  systemInstruction: string,
+  prompt: string,
+  responseSchema?: Record<string, unknown>
+): Promise<string> {
+  try {
+    const response = await ai.models.generateContent({
+      model,
+      contents: prompt,
+      config: {
+        systemInstruction,
+        responseMimeType: 'application/json',
+        ...(responseSchema ? { responseSchema } : {}),
+      },
+    });
+    const text = response.text;
+    if (!text) throw new Error('Gemini returned an empty response.');
+    return text;
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    // If a model rejects strict responseSchema with 400, retry with JSON mode only (Zod still validates)
+    if (responseSchema && isSchemaRejectError(msg)) {
+      const retryResp = await ai.models.generateContent({
+        model,
+        contents: prompt,
+        config: {
+          systemInstruction,
+          responseMimeType: 'application/json',
+        },
+      });
+      const text = retryResp.text;
+      if (!text) throw new Error('Gemini returned an empty response.');
+      return text;
+    }
+    throw err;
+  }
+}
+
+async function generateWithFallback(
+  ai: GoogleGenAI,
+  systemInstruction: string,
+  prompt: string,
+  responseSchema?: Record<string, unknown>
+): Promise<string> {
+  let lastError: unknown;
+  const tried = new Set<string>();
+
+  const tryList = async (models: string[]): Promise<string | null> => {
+    for (const model of models) {
+      if (tried.has(model)) continue;
+      tried.add(model);
+
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          const text = await callModel(ai, model, systemInstruction, prompt, responseSchema);
+          if (cachedWorkingModel !== model) {
+            cachedWorkingModel = model;
+            console.log(`[Gemini AI] Active working model locked: ${model}`);
+          }
+          return text;
+        } catch (err) {
+          lastError = err;
+          const msg = err instanceof Error ? err.message : String(err);
+
+          // Transient 503/429: one short retry before moving to the next fallback model
+          const isTransient = msg.includes('503') || msg.includes('UNAVAILABLE');
+          if (isTransient && attempt === 1) {
+            await new Promise((r) => setTimeout(r, 700));
+            continue;
+          }
+
+          if (isModelSwitchableError(msg)) {
+            if (cachedWorkingModel === model) {
+              cachedWorkingModel = null;
+            }
+            console.warn(`[Gemini AI] Switching away from ${model}: ${msg.slice(0, 160)}`);
+            break;
+          }
+
+          throw err;
+        }
+      }
+    }
+    return null;
+  };
+
+  const firstPass = await tryList(getCandidateModels());
+  if (firstPass !== null) return firstPass;
+
+  // Last resort: auto-discover live models available to this API key
+  const liveModels = await discoverAvailableFlashModels(ai);
+  const secondPass = await tryList(liveModels);
+  if (secondPass !== null) return secondPass;
+
+  throw lastError ?? new Error('No available Gemini model succeeded.');
+}
+
 export async function generateStructuredJson<T extends z.ZodTypeAny>(
   options: StructuredGeminiOptions<T>
 ): Promise<z.infer<T>> {
   const ai = getClient();
-
   let lastValidationSummary = '';
 
   for (let formatAttempt = 1; formatAttempt <= 2; formatAttempt++) {
@@ -89,42 +222,12 @@ export async function generateStructuredJson<T extends z.ZodTypeAny>(
         ? options.prompt
         : `${options.prompt}\n\nIMPORTANT FORMAT CORRECTION: Your previous JSON response failed schema validation (${lastValidationSummary}). Return strictly valid JSON matching every required field, type, and enum value.`;
 
-  const rawText = await withRetry(async () => {
-      let lastModelError: unknown;
-      for (const model of MODEL_CANDIDATES) {
-        try {
-          const supportsThinkingLevel = /^gemini-[34]/i.test(model);
-          const response = await ai.models.generateContent({
-            model,
-            contents: promptWithHint,
-            config: {
-              systemInstruction: options.systemInstruction,
-              responseMimeType: 'application/json',
-              ...(options.responseSchema ? { responseSchema: options.responseSchema } : {}),
-              ...(supportsThinkingLevel
-                ? { thinkingConfig: { thinkingLevel: options.thinkingLevel ?? ThinkingLevel.LOW } }
-                : {}),
-            },
-          });
-
-          const text = response.text;
-          if (!text) {
-            throw new Error('Gemini returned an empty response.');
-          }
-          return text;
-        } catch (err) {
-          lastModelError = err;
-          const msg = err instanceof Error ? err.message : String(err);
-          const canFallback =
-            msg.includes('429') ||
-            msg.includes('503') ||
-            msg.includes('RESOURCE_EXHAUSTED') ||
-            msg.includes('UNAVAILABLE');
-          if (!canFallback) throw err;
-        }
-      }
-      throw lastModelError;
-    });
+    const rawText = await generateWithFallback(
+      ai,
+      options.systemInstruction,
+      promptWithHint,
+      options.responseSchema
+    );
 
     const cleaned = cleanJsonText(rawText);
     let parsed: unknown;
@@ -163,7 +266,9 @@ export async function generateStructuredJson<T extends z.ZodTypeAny>(
 
 export function formatGeminiHttpError(error: unknown): { status: number; message: string } {
   const rawMessage = error instanceof Error ? error.message : String(error);
-  const safeLogMessage = rawMessage.replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED_KEY]').slice(0, 300);
+  const safeLogMessage = rawMessage
+    .replace(/AIza[0-9A-Za-z_-]{20,}/g, '[REDACTED_KEY]')
+    .slice(0, 400);
   console.error('[Gemini AI Error]:', safeLogMessage);
 
   if (
