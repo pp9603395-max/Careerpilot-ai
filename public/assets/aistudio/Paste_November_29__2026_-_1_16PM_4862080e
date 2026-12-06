@@ -1,0 +1,1388 @@
+# PROJECT: CAREERPILOT AI — INTELLIGENT AI-POWERED CAREER DEVELOPMENT PLATFORM
+
+Act as a Senior Full-Stack Developer, AI Engineer, Database Architect, UI/UX Designer, 3D Web Designer, Product Architect and Creative Director.
+
+Build a complete, production-quality, fully functional AI-powered career development platform named **CAREERPILOT AI**.
+
+This is an individual hackathon project. The platform must solve the real-world problem of students not knowing which technology career to choose, what skills they need, how long it may take to become job-ready, which learning resources to follow and how to measure their progress.
+
+Do not create just a landing page, static dashboard, UI prototype or collection of disconnected features.
+
+Build a complete working application with real career information, a structured career knowledge base, Firebase persistence, meaningful Gemini AI integration, authentication, personalized recommendations, interactive assessments and progress tracking.
+
+**IMPORTANT IMPLEMENTATION INSTRUCTION:**
+
+Implement the complete application as one cohesive product. Do not stop after generating the landing page, do not deliver only a development plan, and do not ask me to implement each feature through separate phase prompts. Build all requested modules and connect them together in the same project. If an external service requires my authorization, generate the integration code and clearly identify the one-time setup action required.
+
+---
+
+# 1. CORE OBJECTIVE
+
+CareerPilot AI should help students answer three important questions:
+
+01. WHERE DO I STAND?
+- Understand my current technical skills.
+- Evaluate my educational background and experience.
+- Discover my interests and strengths.
+- Identify my current skill level.
+
+02. WHAT DO I NEED?
+- Discover suitable technology career paths.
+- Understand the skills required for each career.
+- Compare current skills with industry-required skills.
+- Identify missing skills and their priority.
+- Explore relevant learning resources and projects.
+
+03. WHAT SHOULD I DO NEXT?
+- Generate an AI-powered personalized career roadmap.
+- Get a realistic learning timeline based on available study hours.
+- Complete learning tasks and milestones.
+- Build practical projects.
+- Monitor career readiness and progress.
+- Prepare for internships, placements and interviews.
+
+The platform should transform career confusion into a clear, measurable and actionable learning journey.
+
+---
+
+# 2. FIXED TECHNOLOGY STACK — DO NOT CHANGE
+
+Choose a modern, maintainable stack suitable for a real full-stack AI application.
+
+## Frontend
+- React
+- Vite
+- TypeScript
+- Tailwind CSS
+- shadcn/ui
+- React Router DOM
+- Lucide React
+- React Hook Form
+- Zod validation
+- TanStack Query
+
+## AI Integration
+- Google Gemini API
+- Google AI Studio
+- Structured JSON responses
+- AI-powered career recommendations
+- AI skill-gap analysis
+- AI roadmap generation
+- AI career mentor
+- AI project recommendations
+- AI interview preparation
+
+Keep Gemini API calls on the server side. Never expose API keys in browser code.
+
+## Backend and Database
+- Firebase Authentication
+- Firebase Cloud Firestore
+- Firebase Storage
+- Firebase Admin SDK for trusted server operations
+- Firebase Security Rules
+- Firebase App Check where supported
+
+**Firebase Cloud Firestore is the ONLY primary application database.**
+
+Do not use Neon, PostgreSQL, MongoDB, Supabase, localStorage or JSON files as substitutes for persistent application data.
+
+Use local component state for temporary UI interactions only. All important user profiles, career selections, assessment results, roadmaps and progress must persist in Firestore.
+
+## Server
+- Node.js
+- TypeScript
+- Secure API routes
+- Firebase Admin SDK
+- Gemini server-side integration
+
+## Animation and Visual Experience
+- Framer Motion
+- GSAP and ScrollTrigger for selected scroll effects
+- Three.js / React Three Fiber / Drei for lightweight 3D visual elements where useful
+- Lenis smooth scrolling, if compatible
+
+Use 3D selectively. Prioritize application usability, loading speed, accessibility and performance over unnecessary effects.
+
+## Charts
+- Recharts
+
+## Deployment
+- Google AI Studio supported deployment / Cloud Run
+- GitHub public repository
+- Optional Firebase Hosting if appropriate for the final architecture
+
+---
+
+# 3. PROJECT DESIGN SYSTEM
+
+Create a premium, professional, modern SaaS product.
+
+Design inspiration: High-end AI dashboards, premium career platforms, modern productivity applications and the provided hackathon presentation screenshots.
+
+## Color palette
+
+Use a consistent palette:
+
+- Primary background: #F7F5EF
+- Secondary background: #FFFFFF
+- Dark navy: #17212D
+- Deep navy: #111923
+- Primary accent: #E69A22
+- Secondary accent: #F3B64B
+- Primary text: #17212D
+- Secondary text: #737373
+- Border: #E7E3DA
+- Success: accessible green
+- Warning: accessible amber
+- Error: accessible red
+
+Use orange/gold selectively for important actions, progress, achievements and active elements.
+
+The main interface should combine warm white backgrounds with dark navy sections and sophisticated orange highlights.
+
+## Typography
+- Headings: Manrope or Plus Jakarta Sans
+- Body: Inter
+- Use clear typography hierarchy and consistent spacing.
+
+## Visual direction
+- Premium glass effects where appropriate.
+- Subtle shadows.
+- Rounded cards.
+- Elegant gradients.
+- Smooth hover transitions.
+- Animated dashboard elements.
+- Attractive progress visualizations.
+- Carefully designed empty, loading and error states.
+- Responsive navigation.
+- Professional illustrations and lightweight 3D details.
+
+Avoid excessive gradients, excessive glowing effects and cluttered layouts.
+
+The website must feel like a real career-development product, not a generic AI-generated template.
+
+---
+
+# 4. CAREER KNOWLEDGE BASE — MOST IMPORTANT REQUIREMENT
+
+The career information must exist inside the actual CareerPilot AI application.
+
+Do not merely display three external website links and call the career-data feature complete.
+
+Build a structured, searchable, reusable career knowledge base in Firebase Firestore.
+
+Use these three official sources as the foundational information resources.
+
+## SOURCE 1: NATIONAL CAREER SERVICE (INDIA)
+
+Website:
+https://www.ncs.gov.in/
+
+Use National Career Service as the India-focused career information source.
+
+Use relevant information concerning:
+- Occupations and job profiles.
+- Career guidance.
+- Employment and industry information.
+- Training and skill development opportunities.
+- Career skills.
+- Job preparation.
+- Career counselling information.
+- Indian employment context.
+
+Use publicly accessible and permitted information. Do not assume that NCS provides an unrestricted public API. Do not bypass authentication, access controls or website restrictions.
+
+## SOURCE 2: ESCO — EUROPEAN SKILLS, COMPETENCES, QUALIFICATIONS AND OCCUPATIONS
+
+Website:
+https://esco.ec.europa.eu/
+
+Official API:
+https://esco.ec.europa.eu/en/use-esco/use-esco-services-api
+
+Official downloads:
+https://esco.ec.europa.eu/en/use-esco/download
+
+Use ESCO to obtain structured information about:
+- Occupations.
+- Essential skills.
+- Optional skills.
+- Knowledge.
+- Competences.
+- Occupation-skill relationships.
+- Related occupational profiles.
+
+Use its official API or downloadable datasets where permitted.
+
+## SOURCE 3: O*NET — OCCUPATIONAL INFORMATION NETWORK
+
+Website:
+https://www.onetonline.org/
+
+Official database:
+https://www.onetcenter.org/database.html
+
+Developer API:
+https://services.onetcenter.org/
+
+Use O*NET for:
+- Occupational descriptions.
+- Technology occupations.
+- Tasks and responsibilities.
+- Skills.
+- Knowledge.
+- Abilities.
+- Work activities.
+- Technology skills.
+- Job zones and preparation information.
+
+Respect O*NET API registration, authentication and attribution requirements.
+
+## CRITICAL DATA REQUIREMENTS
+
+1. Import or integrate useful career information from the three sources into the actual application.
+2. Normalize the information into a common career data model.
+3. Store the resulting career records and relationships in Firestore.
+4. Show career information directly on CareerPilot AI pages.
+5. Provide source attribution on each career detail page.
+6. Store source URLs, source names, data versions where available and last-verified timestamps.
+7. Clearly distinguish Indian career context from international occupational classifications.
+8. Do not fabricate imported data or claim a source was connected if it was not.
+9. If live API access requires credentials, provide a working integration adapter and an honest setup status.
+10. Use permitted downloadable datasets or curated records to ensure the application still has usable career information when external APIs are unavailable.
+11. Never scrape websites against their terms or restrictions.
+12. Keep career data separate from individual user data.
+
+Create a meaningful initial career catalog containing at least 20 technology career profiles.
+
+Include careers such as:
+
+- Frontend Developer
+- Backend Developer
+- Full Stack Developer
+- Software Engineer
+- AI Engineer
+- Machine Learning Engineer
+- Data Scientist
+- Data Analyst
+- Data Engineer
+- Business Intelligence Developer
+- Cybersecurity Analyst
+- Security Engineer
+- Cloud Engineer
+- DevOps Engineer
+- Site Reliability Engineer
+- Mobile App Developer
+- Android Developer
+- UI/UX Designer
+- QA Automation Engineer
+- Database Administrator
+- Blockchain Developer
+- Product Manager
+- Business Analyst
+- Network Engineer
+
+Do not create 20 empty cards. Each career must contain meaningful, structured information.
+
+## REQUIRED INFORMATION FOR EVERY CAREER
+
+Each career profile should contain:
+
+1. Career name.
+2. Career category.
+3. Short description.
+4. Detailed career overview.
+5. Main responsibilities.
+6. Day-to-day activities.
+7. Required educational background.
+8. Recommended academic qualifications.
+9. Beginner-level prerequisites.
+10. Essential technical skills.
+11. Optional technical skills.
+12. Required soft skills.
+13. Programming languages.
+14. Frameworks and technologies.
+15. Tools and platforms.
+16. Skill proficiency levels: Beginner, Intermediate, Advanced.
+17. Recommended learning sequence.
+18. Estimated learning duration for individual skills.
+19. Estimated preparation duration for the overall career goal.
+20. Suggested weekly study hours.
+21. Beginner, intermediate and advanced learning resources.
+22. Official documentation links.
+23. Free learning resources wherever available.
+24. Practical project recommendations.
+25. Certifications where relevant.
+26. Related career opportunities.
+27. Possible job titles.
+28. Industries where the role is used.
+29. Interview preparation topics.
+30. Career progression opportunities.
+31. Salary information only where reliable, regional and date-stamped data is available.
+32. Industry demand information only when supported by a source and date.
+33. Source name.
+34. Source URL.
+35. Last verified date.
+
+IMPORTANT: Learning duration is an estimated preparation period, not a universal promise of employment. Calculate personalized timelines based on existing skills and available weekly hours. Do not invent salary figures, placement guarantees or employment statistics.
+
+Include filters for:
+- Career category.
+- Experience level.
+- Required skills.
+- Interest area.
+- Learning duration.
+- Career type.
+
+Add search, sorting and career comparison functionality.
+
+---
+
+# 5. COMPLETE APPLICATION PAGES
+
+Build the following interconnected pages.
+
+## PAGE 1: LANDING PAGE
+
+Create an impressive, premium homepage.
+
+Hero headline:
+
+"Your Future. Your Skills. Your Career."
+
+Subheading:
+
+"Discover your potential, identify your skill gaps and build a personalized roadmap towards your dream technology career with AI."
+
+Include:
+- Premium hero section.
+- Interactive career visualization.
+- Animated career journey.
+- Clear Get Started button.
+- Explore Careers button.
+- How It Works section.
+- Platform features.
+- Career categories.
+- Example personalized roadmap.
+- Career readiness preview.
+- Student success journey illustration.
+- Testimonials using clearly identified sample/demo content only.
+- Footer with useful links.
+
+Add tasteful scroll animations and interactive visual elements.
+
+## PAGE 2: AUTHENTICATION
+
+Implement:
+- Email and password registration.
+- Email and password login.
+- Google sign-in.
+- Password reset.
+- Logout.
+- Protected routes.
+
+Use Firebase Authentication.
+
+After successful registration, create the corresponding user profile in Firestore.
+
+Do not allow unauthorized users to access personal dashboards or private records.
+
+## PAGE 3: STUDENT ONBOARDING
+
+Build a multi-step, user-friendly onboarding experience.
+
+Collect:
+
+### Personal information
+- Full name.
+- Email.
+- Country.
+- Education level.
+- Degree.
+- Branch or specialization.
+- Current academic year.
+- Graduation year.
+
+### Technical background
+- Programming languages.
+- Frameworks.
+- Tools.
+- Database knowledge.
+- Existing technical skills.
+- Skill proficiency.
+- Previous projects.
+- Work or internship experience.
+
+### Interests
+- Artificial Intelligence.
+- Web Development.
+- App Development.
+- Data Science.
+- Cybersecurity.
+- Cloud Computing.
+- Software Engineering.
+- UI/UX Design.
+- Other technology interests.
+
+### Career aspirations
+- Selected career goal.
+- Alternative career interests.
+- Short-term objectives.
+- Long-term objectives.
+
+### Learning preferences
+- Available study hours per week.
+- Preferred learning style.
+- Preferred learning resources.
+- Target preparation duration.
+- Preferred learning language.
+
+Allow users to update their profiles later.
+
+Save onboarding information to Firestore.
+
+## PAGE 4: CAREER EXPLORATION
+
+Create a complete career discovery module using the career knowledge base.
+
+Features:
+- Search career paths.
+- Filter by category.
+- Filter by experience level.
+- Explore career descriptions.
+- Display required skills.
+- Display learning duration.
+- Display education requirements.
+- Display responsibilities.
+- Display tools and technologies.
+- Display learning resources.
+- Display project recommendations.
+- Show career progression.
+- Save favorite careers.
+
+Create detailed career profile pages.
+
+Add a career comparison tool that allows students to compare two or three careers.
+
+Comparison should show:
+- Required skills.
+- Existing skill compatibility.
+- Learning duration.
+- Difficulty.
+- Education requirements.
+- Responsibilities.
+- Tools.
+- Recommended projects.
+- Related career options.
+
+## PAGE 5: SKILL ASSESSMENT
+
+Create an interactive assessment system.
+
+Assessment should be personalized based on:
+- Selected career.
+- Student education.
+- Existing skills.
+- Experience level.
+
+Include:
+- Multiple-choice questions.
+- Scenario-based questions.
+- Technical knowledge questions.
+- Practical problem-solving questions.
+- Skill-specific assessments.
+
+Show:
+- Total score.
+- Correct and incorrect answers.
+- Skill-wise performance.
+- Strengths.
+- Weaknesses.
+- Areas needing improvement.
+
+Allow users to retake assessments.
+
+Save assessment history and results in Firestore.
+
+Do not assign skill proficiency only from a student's self-reported information. Combine self-assessment with actual assessment results and project evidence.
+
+## PAGE 6: AI CAREER RECOMMENDATION
+
+Use Gemini AI to analyze the student profile.
+
+Inputs:
+- Education.
+- Current skills.
+- Skill proficiency.
+- Interests.
+- Projects.
+- Experience.
+- Assessment results.
+- Career aspirations.
+- Learning availability.
+
+Output:
+- Top recommended career paths.
+- Explanation of why each career matches.
+- Existing strengths.
+- Required additional skills.
+- Difficulty level.
+- Recommended next step.
+- Alternative career suggestions.
+
+Display recommendations as structured cards, not a long unformatted chatbot response.
+
+Explain the reasoning behind recommendations.
+
+Allow users to select a recommended career as their target career.
+
+## PAGE 7: AI SKILL GAP ANALYSIS
+
+This is one of the most important modules.
+
+Compare:
+
+Student's existing verified skills VS Target career's required skills.
+
+For each required skill, show:
+- Skill name.
+- Required proficiency.
+- Current proficiency.
+- Gap status.
+- Priority.
+- Estimated learning time.
+- Recommended resources.
+- Related practical exercises.
+
+Use clear visual categories:
+
+- Already acquired.
+- Needs improvement.
+- Not yet learned.
+
+Calculate a transparent skill coverage score.
+
+Use the career knowledge base as the source of required skills. Gemini should explain and prioritize the results, not invent the required skills.
+
+Provide an actionable next step for every important skill gap.
+
+## PAGE 8: PERSONALIZED AI LEARNING ROADMAP
+
+Generate a complete roadmap based on the student's profile.
+
+Inputs:
+- Selected career.
+- Existing skills.
+- Missing skills.
+- Assessment performance.
+- Study hours per week.
+- Target timeline.
+- Learning preferences.
+
+Roadmap must include:
+
+- Overall duration.
+- Learning stages.
+- Weekly or monthly timeline.
+- Learning objectives.
+- Skills to develop.
+- Learning resources.
+- Practical exercises.
+- Projects.
+- Assessments.
+- Milestones.
+- Estimated time.
+- Completion status.
+
+Example:
+
+Target Career: AI/ML Engineer
+
+Existing Skills: Python and Basic Mathematics
+
+Available Learning Time: 10 hours per week
+
+Target Timeline: 12 weeks
+
+Weeks 1–3:
+Python and Mathematics fundamentals.
+
+Weeks 4–6:
+Data analysis and working with datasets.
+
+Weeks 7–9:
+Machine learning fundamentals and model building.
+
+Weeks 10–12:
+Practical application and an end-to-end project.
+
+Adapt the roadmap to the actual student profile. The example is not a fixed template for every student.
+
+Allow students to:
+- Mark tasks as completed.
+- Update task status.
+- Add personal notes.
+- View deadlines.
+- Track milestones.
+- Recalculate the remaining roadmap.
+- Adjust available weekly hours.
+- Regenerate recommendations when their goals or skills change.
+
+Save roadmap versions and progress in Firestore.
+
+## PAGE 9: PROJECT RECOMMENDATIONS
+
+Recommend practical projects based on:
+- Target career.
+- Current skill level.
+- Required skills.
+- Completed learning tasks.
+
+For each project show:
+- Project name.
+- Description.
+- Difficulty.
+- Skills required.
+- Technologies.
+- Estimated completion duration.
+- Learning objectives.
+- Main features.
+- Implementation guidance.
+- Expected outcome.
+- GitHub or reference resources where available.
+
+Include beginner, intermediate and advanced projects.
+
+Allow students to save projects and mark them as:
+- Not started.
+- In progress.
+- Completed.
+
+Allow students to add their GitHub project links.
+
+## PAGE 10: STUDENT PROGRESS DASHBOARD
+
+Build a professional dashboard showing:
+
+- Personalized welcome.
+- Selected target career.
+- Career readiness score.
+- Skills acquired.
+- Skills remaining.
+- Learning hours.
+- Roadmap completion.
+- Completed projects.
+- Assessment performance.
+- Weekly learning progress.
+- Current streak.
+- Upcoming milestones.
+- Recommended next action.
+
+Include interactive charts:
+- Skill development.
+- Roadmap completion.
+- Weekly learning activity.
+- Assessment performance.
+
+Career readiness score must use a transparent, documented calculation based on skill proficiency, assessment evidence, project completion and roadmap milestones.
+
+Do not represent it as a scientifically validated probability of getting a job.
+
+All dashboard data must come from Firestore.
+
+## PAGE 11: AI CAREER MENTOR
+
+Create an interactive AI career mentor.
+
+The mentor should understand:
+- Student profile.
+- Current career goal.
+- Current skill level.
+- Skill gaps.
+- Active roadmap.
+- Assessment results.
+- Completed projects.
+- Learning history.
+
+It should answer questions such as:
+- Which skill should I learn next?
+- How do I become a full-stack developer?
+- Why should I learn DSA?
+- How can I improve my Python skills?
+- Which project should I build?
+- How should I prepare for an internship?
+- Am I following my roadmap correctly?
+
+The mentor should provide personalized responses using the student's actual saved data and career knowledge base.
+
+Add suggested questions, chat history and clear response formatting.
+
+Never claim that AI responses are guaranteed employment advice.
+
+## PAGE 12: INTERVIEW AND OPPORTUNITY PREPARATION
+
+Include:
+- Technical interview preparation.
+- Career-specific interview topics.
+- Common questions.
+- Practice questions.
+- Behavioral interview preparation.
+- Resume improvement guidance.
+- Portfolio preparation.
+- Internship preparation.
+- Relevant official career resources.
+
+If live job or internship listings are added, use verified APIs or permitted sources, display their original source and date, and do not generate fake job vacancies.
+
+## PAGE 13: PROFILE AND SETTINGS
+
+Allow students to:
+- Update profile information.
+- Change career goals.
+- Update technical skills.
+- Adjust learning hours.
+- View saved careers.
+- View assessment history.
+- View roadmap history.
+- Manage account preferences.
+- Sign out.
+- Request account deletion.
+
+---
+
+# 6. GEMINI AI IMPLEMENTATION
+
+AI must be meaningfully integrated throughout the application.
+
+Use Gemini for:
+1. Career recommendations.
+2. Skill-gap explanations.
+3. Personalized roadmap generation.
+4. Learning recommendations.
+5. Project recommendations.
+6. Career mentor conversations.
+7. Assessment feedback.
+8. Interview preparation.
+9. Roadmap adaptation.
+
+Use structured JSON outputs for all major AI operations.
+
+Define validated response schemas using Zod.
+
+Example response structure:
+
+{
+  "recommendedCareer": "Full Stack Developer",
+  "reasoning": "The student has frontend fundamentals and an interest in software development.",
+  "existingStrengths": ["HTML", "CSS", "JavaScript"],
+  "missingSkills": ["React", "Node.js", "REST APIs", "Databases"],
+  "prioritySkills": [
+    {
+      "name": "React",
+      "priority": "High",
+      "estimatedHours": 30
+    }
+  ],
+  "nextAction": "Build a React application using API integration."
+}
+
+This is an example structure, not hardcoded output.
+
+AI rules:
+- Use the student's actual profile.
+- Use verified career information.
+- Never invent external sources.
+- Never fabricate certifications or salary figures.
+- Explain recommendations.
+- Return structured responses.
+- Validate AI output before saving.
+- Handle malformed responses.
+- Handle rate limits and API errors.
+- Provide graceful fallback states.
+- Do not expose API keys.
+- Do not use a generic chatbot as the entire AI implementation.
+
+---
+
+# 7. FIREBASE DATABASE ARCHITECTURE
+
+Create a clean, scalable Firestore structure.
+
+Use the following collections:
+
+### users
+{
+  uid,
+  fullName,
+  email,
+  photoURL,
+  country,
+  createdAt,
+  updatedAt,
+  role
+}
+
+### studentProfiles
+{
+  userId,
+  education,
+  degree,
+  branch,
+  academicYear,
+  graduationYear,
+  technicalSkills,
+  interests,
+  projects,
+  experience,
+  careerGoals,
+  weeklyStudyHours,
+  learningPreferences,
+  targetTimeline,
+  updatedAt
+}
+
+### careerRoles
+{
+  careerId,
+  title,
+  category,
+  description,
+  responsibilities,
+  educationRequirements,
+  prerequisites,
+  essentialSkills,
+  optionalSkills,
+  softSkills,
+  technologies,
+  proficiencyLevels,
+  learningSequence,
+  estimatedLearningDuration,
+  learningResources,
+  projectRecommendations,
+  certifications,
+  relatedCareers,
+  jobTitles,
+  salaryInformation,
+  industryInformation,
+  sources,
+  lastVerifiedAt
+}
+
+### skills
+{
+  skillId,
+  name,
+  category,
+  description,
+  proficiencyLevels,
+  learningResources,
+  estimatedLearningHours,
+  sourceReferences
+}
+
+### careerSkills
+{
+  careerId,
+  skillId,
+  importance,
+  requiredProficiency,
+  skillType
+}
+
+### learningResources
+{
+  resourceId,
+  title,
+  provider,
+  url,
+  skillId,
+  careerId,
+  level,
+  resourceType,
+  costType,
+  source,
+  verifiedAt
+}
+
+### assessments
+{
+  assessmentId,
+  userId,
+  careerId,
+  questions,
+  answers,
+  score,
+  skillWiseResults,
+  completedAt
+}
+
+### roadmaps
+{
+  roadmapId,
+  userId,
+  careerId,
+  generatedAt,
+  duration,
+  weeklyStudyHours,
+  milestones,
+  tasks,
+  status,
+  version
+}
+
+### progressRecords
+{
+  recordId,
+  userId,
+  roadmapId,
+  taskId,
+  completionStatus,
+  completedAt,
+  learningHours,
+  notes
+}
+
+### projects
+{
+  projectId,
+  title,
+  description,
+  careerId,
+  difficulty,
+  requiredSkills,
+  technologies,
+  estimatedDuration,
+  instructions,
+  resources
+}
+
+### userProjects
+{
+  userId,
+  projectId,
+  status,
+  githubUrl,
+  startedAt,
+  completedAt
+}
+
+### savedCareers
+{
+  userId,
+  careerId,
+  savedAt
+}
+
+### aiConversations
+{
+  conversationId,
+  userId,
+  messages,
+  createdAt,
+  updatedAt
+}
+
+### dataSources
+{
+  sourceId,
+  sourceName,
+  sourceUrl,
+  sourceType,
+  licenseInformation,
+  importedAt,
+  lastVerifiedAt,
+  datasetVersion,
+  importStatus
+}
+
+Use efficient document relationships and subcollections where appropriate.
+
+Do not put every user's private data into publicly readable collections.
+
+---
+
+# 8. FIREBASE AUTHENTICATION AND SECURITY
+
+Implement:
+- Firebase email/password authentication.
+- Google authentication.
+- Protected routes.
+- Firebase Admin token verification on server endpoints.
+- User-specific Firestore access.
+- Firestore Security Rules.
+- Server-only privileged operations.
+- Input validation.
+- Safe error handling.
+- Environment-based configuration.
+- Firebase App Check where supported.
+
+Security requirements:
+
+1. Users can read and update only their own private profiles.
+2. Users cannot read another user's assessments.
+3. Users cannot read another user's roadmaps or progress.
+4. Users cannot modify global career knowledge records.
+5. Only trusted administrative operations can update shared career data.
+6. Validate all important inputs.
+7. Do not trust userId sent by the browser without verifying the authenticated Firebase token.
+8. Never place secrets in GitHub.
+9. Protect AI API endpoints against unauthorized use.
+10. Do not store passwords manually in Firestore.
+
+Create:
+- firebase.ts
+- Firebase configuration.
+- Firestore service files.
+- Authentication context.
+- Security rules.
+- Server Firebase Admin configuration.
+- .env.example
+
+If Google AI Studio offers Firebase automatic integration, use its Firebase integration to connect the actual project. Do not simply create fake Firebase configuration values.
+
+---
+
+# 9. DATA IMPORT AND INITIAL CONTENT
+
+Create a reliable career-data seeding and import mechanism.
+
+The application must not depend on an empty database.
+
+Provide:
+- Career catalog initialization.
+- Skill catalog initialization.
+- Career-skill mapping.
+- Learning-resource records.
+- Project recommendation records.
+- Data-source metadata.
+- Import status.
+- Duplicate prevention.
+- Error handling.
+- Safe update mechanisms.
+
+Use the three specified resources as the data foundation.
+
+The application must show useful career information even when an external source API is unavailable.
+
+Do not claim that all 20+ careers were imported from a source if some were created through separately researched and curated records.
+
+Identify each record's actual provenance.
+
+Create an administrative mechanism to refresh career data without overwriting student records.
+
+---
+
+# 10. IMPORTANT EXTRA FEATURES — MY PRODUCT IDEAS
+
+Add the following differentiating features.
+
+## A. Career Readiness Intelligence
+Show the student's current readiness against the selected career.
+
+Explain:
+- What is already strong.
+- What is missing.
+- What needs immediate attention.
+- What the next milestone should be.
+
+## B. Career Comparison Studio
+Compare two or three career paths side by side.
+
+## C. Adaptive Learning Intelligence
+If a student completes a skill early, changes available hours or performs poorly in an assessment, adjust the remaining roadmap.
+
+## D. Smart Career Recommendations
+Suggest alternative careers that match the student's existing skills and interests.
+
+## E. Learning Streaks and Achievements
+Add:
+- Daily learning streak.
+- Weekly goals.
+- Milestone badges.
+- Completed project badges.
+- Skill mastery achievements.
+
+## F. Career Journey Visualization
+Display a visual journey:
+
+Current Profile → Skill Assessment → Skill Gap → Learning Roadmap → Projects → Career Readiness.
+
+Make the journey interactive.
+
+## G. Explainable AI
+Show why a recommendation was generated and which profile information and career requirements influenced it.
+
+---
+
+# 11. USER EXPERIENCE AND FUNCTIONALITY
+
+Every button and interactive element must perform its advertised action.
+
+Requirements:
+- No dead buttons.
+- No fake forms.
+- No static charts pretending to show user data.
+- No hardcoded dashboard values for authenticated users.
+- No fake authentication.
+- No dummy API success responses.
+- No unconnected navigation.
+- No placeholder AI responses presented as real Gemini results.
+
+Use proper:
+- Loading states.
+- Error messages.
+- Success notifications.
+- Empty states.
+- Form validation.
+- Confirmation dialogs.
+- Responsive layouts.
+- Protected routes.
+
+All application features must be interconnected.
+
+Example user journey:
+
+Student registers → completes onboarding → explores careers → selects a target career → completes skill assessment → receives AI recommendations → reviews skill gaps → generates a personalized roadmap → completes tasks → builds projects → tracks progress → receives updated recommendations.
+
+---
+
+# 12. RESPONSIVE DESIGN AND PERFORMANCE
+
+Support:
+- Desktop.
+- Laptop.
+- Tablet.
+- Mobile.
+
+Requirements:
+- Responsive sidebar.
+- Mobile navigation.
+- Responsive cards and charts.
+- Lazy loading.
+- Code splitting.
+- Optimized images.
+- Efficient Firestore queries.
+- Pagination for large datasets.
+- Debounced search.
+- Proper caching.
+- Reduced-motion accessibility.
+- 3D fallback for unsupported devices.
+
+Keep animations smooth without compromising the working application.
+
+---
+
+# 13. CODE ARCHITECTURE
+
+Use a clean, modular folder structure.
+
+Suggested structure:
+
+src/
+  components/
+    common/
+    layout/
+    dashboard/
+    career/
+    assessment/
+    roadmap/
+    projects/
+    mentor/
+    charts/
+    ui/
+
+  pages/
+    Home/
+    Auth/
+    Onboarding/
+    Dashboard/
+    Careers/
+    CareerDetails/
+    Assessment/
+    Recommendations/
+    SkillGap/
+    Roadmap/
+    Projects/
+    CareerMentor/
+    InterviewPrep/
+    Profile/
+
+  firebase/
+    firebase.ts
+    auth.ts
+    firestore.ts
+    storage.ts
+
+  services/
+    ai/
+    careers/
+    assessments/
+    roadmaps/
+    projects/
+
+  hooks/
+  contexts/
+  types/
+  schemas/
+  utils/
+  data/
+
+server/
+  routes/
+  services/
+  middleware/
+  firebase/
+  ai/
+  utils/
+
+Also include:
+- firestore.rules
+- firestore.indexes.json
+- .env.example
+- package.json
+- README.md
+
+Keep components reusable and business logic separate from UI components.
+
+---
+
+# 14. TESTING AND VERIFICATION
+
+Do not consider the application complete simply because the code has been generated.
+
+Verify the actual application.
+
+Test:
+- Registration.
+- Login.
+- Google login configuration.
+- Profile creation.
+- Profile updates.
+- Career catalog loading.
+- Career search and filtering.
+- Career comparison.
+- Skill assessments.
+- Assessment result persistence.
+- Gemini career recommendations.
+- Skill-gap analysis.
+- Roadmap generation.
+- Roadmap task completion.
+- Project recommendations.
+- Progress dashboard.
+- AI mentor.
+- Logout.
+- Unauthorized route access.
+- Firestore security rules.
+
+Run:
+- TypeScript checks.
+- Build checks.
+- Lint checks where configured.
+- Relevant tests.
+
+Fix runtime errors, missing imports, broken routes, incorrect Firebase queries and dependency issues.
+
+Do not report a test as passed unless it was actually executed.
+
+---
+
+# 15. HACKATHON SUBMISSION REQUIREMENTS
+
+The final product must satisfy the AI-Powered Career Development Platform problem statement.
+
+Demonstrate these capabilities:
+
+1. User onboarding.
+2. Career exploration.
+3. Skill assessment.
+4. AI-powered skill-gap analysis.
+5. Personalized learning roadmap.
+6. Project recommendations.
+7. Progress tracking.
+8. Meaningful AI integration.
+
+Focus especially on personalization, AI effectiveness, practical value, usability, adaptability and innovation.
+
+Prepare a professional public GitHub repository.
+
+README.md must contain:
+
+- Project introduction.
+- Problem statement.
+- Solution overview.
+- Features.
+- Technology stack.
+- Architecture.
+- Database design.
+- Career data sources.
+- AI model and AI tools used.
+- Third-party services.
+- Firebase configuration instructions.
+- Environment variables.
+- Installation instructions.
+- Local development instructions.
+- Deployment instructions.
+- Screenshots.
+- Known limitations.
+- Working project demonstration video link.
+
+**MANDATORY SUBMISSION DETAIL:**
+
+Include a screen-recording video showing the live, working project. Upload it to Google Drive with evaluator-accessible permissions and link it inside README.md.
+
+The GitHub repository must be public.
+
+Hosting is optional, but provide deployment instructions and a working hosted application if the environment permits.
+
+Do not include API keys, credentials or private student information in the public repository.
+
+---
+
+# 16. FINAL ACCEPTANCE CRITERIA
+
+CareerPilot AI is considered successfully implemented only when:
+
+1. The complete application runs.
+2. Firebase Authentication works.
+3. Firestore stores and retrieves real user data.
+4. The career catalog contains meaningful career information.
+5. Career data sources and attribution are visible.
+6. Career profiles contain skills, learning sequences and realistic duration estimates.
+7. Career exploration and comparison work.
+8. Skill assessment works.
+9. Gemini generates personalized recommendations.
+10. Skill-gap analysis works using actual career requirements.
+11. Personalized roadmaps are generated and saved.
+12. Project recommendations are available.
+13. Students can update progress.
+14. The dashboard displays actual user data.
+15. The AI career mentor uses the student's saved context.
+16. Security rules protect user information.
+17. The application is responsive.
+18. The README contains complete setup and submission instructions.
+
+If an external API or Firebase service requires manual credentials or permission, clearly identify it. Never disguise an incomplete connection as a working integration.
+
+---
+
+# 17. FINAL CREATIVE DIRECTION
+
+Make CareerPilot AI feel like an intelligent digital career companion.
+
+The experience should communicate:
+
+"Understand yourself. Discover your career. Build your skills. Achieve your future."
+
+Create a premium landing page, a polished authenticated application, detailed career information, meaningful AI functionality and a highly useful student dashboard.
+
+Prioritize real working functionality, accurate data, personalization, explainable AI and a professional user experience.
+
+Do not sacrifice the core functionality to create unnecessary visual effects.
+
+**FINAL COMMAND:**
+
+Build the complete CareerPilot AI application now using the fixed React + Vite + TypeScript + Tailwind + Gemini AI + Firebase stack.
+
+Implement all requested pages, database integrations, authentication, career knowledge base, AI features, navigation and functional interactions as one cohesive application.
+
+Do not return only a plan, wireframe, static prototype or phased implementation guide. Generate and verify the actual working project.

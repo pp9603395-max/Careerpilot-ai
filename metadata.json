@@ -1,0 +1,8 @@
+{
+  "name": "CareerPilot AI",
+  "description": "Intelligent AI-powered career development platform helping students discover technology careers, analyze skill gaps, generate personalized roadmaps, and track career readiness.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
